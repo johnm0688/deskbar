@@ -1,0 +1,126 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push replaces the run for an older one.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Runs only what a change can affect. macOS minutes cost ten times Linux ones.
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      display: ${{ steps.pick.outputs.display }}
+      mac: ${{ steps.pick.outputs.mac }}
+      firmware: ${{ steps.pick.outputs.firmware }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - name: No secrets in the repository
+        run: |
+          if git ls-files | grep -E '\.(pem|p12|key|mobileprovision)$'; then echo "Remove these files"; exit 1; fi
+          if git grep -lE -e '-----BEGIN [A-Z ]*PRIVATE KEY-----'; then echo "Private key found"; exit 1; fi
+      - id: pick
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then files=everything; else files=$(git diff --name-only "$BASE" HEAD); fi
+          echo "$files"
+          pick() { if [ "$files" = everything ] || echo "$files" | grep -qE "$2|^\.github/|^tools/bootstrap|^VERSION"; then echo "$1=true"; else echo "$1=false"; fi >> "$GITHUB_OUTPUT"; }
+          pick display '^(shared|targets/sim|assets|protocol|fixtures|tests|docs/screens|targets/esp/boards)/|^CMakeLists|^tools/(check_layouts|golden)'
+          pick mac '^(apps|tools|shared|targets/sim|assets|protocol|fixtures|tests)/|^CMakeLists'
+          pick firmware '^(targets/esp|shared|assets|tests)/|^tools/firmware'
+
+  display:
+    needs: changes
+    if: needs.changes.outputs.display == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: tools/bootstrap.sh
+      - run: cmake -S . -B build -G Ninja && cmake --build build
+      - run: ctest --test-dir build --output-on-failure
+      - name: Every screen on every panel size
+        run: tools/check_layouts.py
+      - run: python3 -m pip install --break-system-packages pillow==12.0.0 jsonschema==4.25.1
+      - name: Compare with the approved pictures
+        run: tools/golden.py
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with: { name: changed-pictures, path: build/golden, if-no-files-found: ignore }
+
+  mac:
+    needs: changes
+    if: needs.changes.outputs.mac == 'true'
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: '3.14' }
+      - run: tools/bootstrap.sh
+      - run: swift test --package-path apps/mac
+      - run: tools/build.sh
+      - run: python3 -m pip install jsonschema==4.25.1
+      - name: Hooks, companion and display together
+        run: PYTHONPATH=tests python3 -m unittest tests/test_end_to_end.py tests/test_probe.py tests/test_home.py
+
+  emulator:
+    needs: changes
+    if: needs.changes.outputs.firmware == 'true'
+    runs-on: ubuntu-24.04
+    container: espressif/idf:v5.5.7
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - run: git config --global --add safe.directory '*'
+      - run: tools/bootstrap.sh --firmware
+      - name: Build
+        shell: bash
+        run: . "$IDF_PATH/export.sh" && tools/firmware.py build qemu-s3
+      - uses: actions/setup-python@v7
+        with: { python-version: '3.14' }
+      - name: Pair, link, update and roll back on an emulated display
+        shell: bash
+        run: PYTHONPATH=tests python3 -m unittest -v tests/test_firmware.py
+
+  boards:
+    needs: changes
+    if: needs.changes.outputs.firmware == 'true'
+    runs-on: ubuntu-24.04
+    container: espressif/idf:v5.5.7
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        # One board for each display driver. Releases build them all.
+        board: [waveshare-p4-8.8, espressif-p4-7, waveshare-s3-7]
+    steps:
+      - uses: actions/checkout@v7
+      - run: git config --global --add safe.directory '*'
+      - run: tools/bootstrap.sh --firmware
+      - shell: bash
+        run: . "$IDF_PATH/export.sh" && tools/firmware.py build ${{ matrix.board }}
+
+  # The one check to require before merging.
+  passed:
+    if: always()
+    needs: [changes, display, mac, emulator, boards]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          case "$RESULTS" in *failure*|*cancelled*) exit 1;; esac

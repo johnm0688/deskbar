@@ -1,0 +1,40 @@
+menu "Deskbar RGB panel"
+    comment "Defaults are for Waveshare's ESP32-S3-Touch-LCD-4.3, 5 and 7."
+    config DESKBAR_RGB_WIDTH
+        int "Width in pixels"
+        default 800
+    config DESKBAR_RGB_HEIGHT
+        int "Height in pixels"
+        default 480
+    config DESKBAR_RGB_CLOCK_HZ
+        int "Pixel clock in Hz"
+        default 16000000
+    config DESKBAR_RGB_HSYNC
+        string "Horizontal pulse, back porch, front porch"
+        default "4,8,8"
+    config DESKBAR_RGB_VSYNC
+        string "Vertical pulse, back porch, front porch"
+        default "4,8,8"
+    config DESKBAR_RGB_FALLING_EDGE
+        bool "Send data on the falling clock edge"
+        default y
+    config DESKBAR_RGB_CONTROL_PINS
+        string "HSYNC, VSYNC, DE and PCLK pins"
+        default "46,3,5,7"
+    config DESKBAR_RGB_DATA_PINS
+        string "16 data pins: blue 0-4, green 0-5, red 0-4"
+        default "14,38,18,17,10,39,0,45,48,47,21,1,2,42,41,40"
+    config DESKBAR_RGB_I2C_PINS
+        string "Touch SDA and SCL pins"
+        default "8,9"
+    config DESKBAR_RGB_TOUCH_INT
+        int "Touch interrupt pin, or -1"
+        default 4
+    config DESKBAR_RGB_CH422G
+        bool "Resets and backlight are on a CH422G expander"
+        default y
+    config DESKBAR_RGB_BACKLIGHT
+        int "Backlight pin without an expander, or -1"
+        depends on !DESKBAR_RGB_CH422G
+        default -1
+endmenu

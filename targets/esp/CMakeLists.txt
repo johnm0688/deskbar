@@ -1,0 +1,11 @@
+cmake_minimum_required(VERSION 3.22)
+# Use tools/firmware.py, which sets these from boards/<id>.defaults.
+if(NOT DESKBAR_BOARD OR NOT DESKBAR_DRIVER)
+  message(FATAL_ERROR "Build with tools/firmware.py build <board>")
+endif()
+set(DESKBAR_ROOT "${CMAKE_CURRENT_LIST_DIR}/../..")
+file(STRINGS "${DESKBAR_ROOT}/VERSION" PROJECT_VER LIMIT_COUNT 1)
+set(EXTRA_COMPONENT_DIRS "${CMAKE_CURRENT_LIST_DIR}/drivers/board" "${CMAKE_CURRENT_LIST_DIR}/drivers/${DESKBAR_DRIVER}")
+include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+idf_build_set_property(MINIMAL_BUILD ON)
+project(deskbar-${DESKBAR_BOARD})

@@ -1,0 +1,7 @@
+# Espressif ESP32-P4 Function EV board, 7-inch 1024 x 600
+# target: esp32p4
+# size: 1024x600
+# driver: p4_function_ev
+CONFIG_DESKBAR_DPI=170
+CONFIG_DESKBAR_ROTATION=0
+CONFIG_BSP_LCD_TYPE_1024_600=y

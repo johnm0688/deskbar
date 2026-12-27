@@ -1,0 +1,57 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  firmware:
+    runs-on: ubuntu-24.04
+    container: espressif/idf:v5.5.7
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - run: git config --global --add safe.directory '*'
+      - name: The tag must match VERSION
+        run: test "v$(cat VERSION)" = "$GITHUB_REF_NAME"
+      - name: Signing key
+        env:
+          KEY: ${{ secrets.FIRMWARE_SIGNING_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then echo "Add the FIRMWARE_SIGNING_KEY secret first: displays refuse updates signed with another key."; exit 1; fi
+          umask 077; printf '%s\n' "$KEY" > targets/esp/signing_key.pem
+      - run: tools/bootstrap.sh --firmware
+      - shell: bash
+        run: . "$IDF_PATH/export.sh" && tools/firmware.py list | awk '$1 !~ /qemu/ {print $1}' | xargs tools/firmware.py build
+      - if: always()
+        run: rm -f targets/esp/signing_key.pem
+      - uses: actions/upload-artifact@v7
+        with: { name: firmware, path: build/firmware, if-no-files-found: error }
+
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - run: tools/bootstrap.sh
+      - run: tools/build.sh && ditto -c -k --keepParent build/Deskbar.app Deskbar-mac.zip
+      - uses: actions/upload-artifact@v7
+        with: { name: mac, path: Deskbar-mac.zip }
+
+  publish:
+    needs: [firmware, mac]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { path: files, merge-multiple: true }
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd files && sha256sum ./* > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --generate-notes --title "Deskbar $GITHUB_REF_NAME" ./*

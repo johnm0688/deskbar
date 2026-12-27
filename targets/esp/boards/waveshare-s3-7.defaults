@@ -1,0 +1,6 @@
+# Waveshare ESP32-S3-Touch-LCD-7
+# target: esp32s3
+# size: 800x480
+# driver: s3_rgb
+CONFIG_DESKBAR_DPI=133
+CONFIG_DESKBAR_ROTATION=0

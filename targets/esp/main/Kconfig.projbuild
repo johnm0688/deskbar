@@ -1,0 +1,18 @@
+menu "Deskbar"
+    config DESKBAR_DPI
+        int "Panel density in pixels per inch"
+        help
+            Diagonal pixels divided by diagonal inches. Text and touch sizes depend on it.
+    config DESKBAR_ROTATION
+        int "Clockwise rotation: 0, 90, 180 or 270"
+        default 0
+    choice DESKBAR_NETWORK
+        prompt "Network"
+        default DESKBAR_NETWORK_WIFI
+        config DESKBAR_NETWORK_WIFI
+            bool "Wi-Fi"
+        config DESKBAR_NETWORK_EMULATED
+            bool "Emulated Ethernet"
+            select ETH_USE_OPENETH
+    endchoice
+endmenu

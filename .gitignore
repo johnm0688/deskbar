@@ -1,0 +1,10 @@
+.probe/
+build/
+.build/
+third_party/
+__pycache__/
+.DS_Store
+targets/esp/signing_key.pem
+*.pem
+managed_components/
+targets/esp/sdkconfig*.old

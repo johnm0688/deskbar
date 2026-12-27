@@ -1,0 +1,6 @@
+config DESKBAR_QEMU_WIDTH
+    int "Emulated panel width"
+    default 800
+config DESKBAR_QEMU_HEIGHT
+    int "Emulated panel height"
+    default 480
