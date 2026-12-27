@@ -24,6 +24,7 @@ Version 1.0.0 before release, on an iMac (M1, macOS 27.2.1).
 - The emulator's picture driver sometimes crashed during updates, and its network card lost packets. Neither is in firmware for real boards.
 - After a short Mac sleep that left the link open, the display stayed on "Mac offline".
 - Deleting the Deskbar list in Reminders would have deleted the tasks on the Mac. Found by review.
+- The interface crashed on Intel computers, because one line relied on the order a compiler happens to choose. Found by the checks on GitHub.
 - "Tests passed" stayed visible after an agent edited files.
 
 ## Not tested

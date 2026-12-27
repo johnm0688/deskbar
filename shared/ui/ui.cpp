@@ -489,7 +489,8 @@ void Ui::number(Card& c, std::function<std::string()> value, const std::string& 
     const int h = c.bottom - c.top;
     const auto [f, ok] = fit(widest, Weight::title, c.w, h, max_units);
     const int line = lv_font_get_line_height(f);
-    live(text(c.obj, value(), f, plain, {c.x, c.top + std::max(0, (h - line) / 2), c.w, line}), std::move(value));
+    auto* label = text(c.obj, value(), f, plain, {c.x, c.top + std::max(0, (h - line) / 2), c.w, line});
+    live(label, std::move(value));
     c.top = c.bottom;
 }
 
