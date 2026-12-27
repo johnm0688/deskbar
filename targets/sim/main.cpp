@@ -28,9 +28,10 @@ static std::vector<uint32_t> frame, canvas;
 static bool presented = false, pressed = false;
 static lv_point_t pointer{0, 0};
 
+// Counts from the start, like a display that has just been switched on.
 static int64_t now_ms() {
-    using namespace std::chrono;
-    return duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count();
+    static const auto start = std::chrono::steady_clock::now();
+    return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count();
 }
 
 // Faults for testing: late, repeated or dropped connections.

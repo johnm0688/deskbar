@@ -171,7 +171,7 @@ bool Core::receive(const std::string& line, int64_t now) {
         for (const auto& s : list(j, "sessions")) {
             if (!s.is_object() || next.size() == 10) continue;
             Session out{text(s, "id"), text(s, "provider"), text(s, "project"), text(s, "folder"), text(s, "branch"),
-                        text(s, "state"), text(s, "activity"), text(s, "detail"), text(s, "tests"), -1, {}};
+                        text(s, "state"), text(s, "activity"), text(s, "detail"), text(s, "tests"), never, {}};
             if (out.id.empty()) continue;
             if (auto ms = number(s, "elapsed_ms", -1); ms >= 0) out.started_at = now - ms;
             if (auto it = s.find("request"); it != s.end() && it->is_object()) {
@@ -245,7 +245,7 @@ bool Core::receive(const std::string& line, int64_t now) {
     } else if (type == "focus") {
         // The most recent change wins, whichever side made it.
         const auto changed = now - number(j, "age_ms", 0, 0, INT32_MAX);
-        if (focus.changed_at >= 0 && focus.changed_at > changed) {
+        if (focus.changed_at > changed) {
             emit_focus(now);
         } else {
             focus.length = number(j, "length_ms", Focus::standard, 1000, 86400000);

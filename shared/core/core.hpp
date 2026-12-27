@@ -9,6 +9,9 @@
 
 namespace deskbar {
 
+// Times count from when the device started, so something older than that is negative.
+constexpr int64_t never = -(1LL << 50);
+
 struct Request {
     std::string id, kind, title, body, folder, reason;
     std::vector<std::string> options;
@@ -19,7 +22,7 @@ struct Request {
 
 struct Session {
     std::string id, provider, project, folder, branch, state, activity, detail, tests;
-    int64_t started_at = -1;
+    int64_t started_at = never;
     std::optional<Request> request;
 };
 
@@ -67,7 +70,7 @@ struct Settings {
 
 struct Focus {
     static constexpr int64_t standard = 25 * 60 * 1000;
-    int64_t length = standard, remaining = standard, started_at = -1, changed_at = -1;
+    int64_t length = standard, remaining = standard, started_at = -1, changed_at = never;
     int64_t left(int64_t now) const;
 };
 

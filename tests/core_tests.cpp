@@ -81,6 +81,14 @@ int main() {
         c.receive(numbered(6, snapshot()), 1004);
         CHECK(c.online && c.choose("s1", "r1", "deny", "", 1005));
     }
+    {   // A display that has just started still knows how long an agent has been working.
+        Core c;
+        c.receive(R"({"v":1,"type":"snapshot","total":2,"sessions":[{"id":"a","state":"working","elapsed_ms":136000},{"id":"b","state":"working"}]})", 5000);
+        CHECK(c.sessions.size() == 2 && c.sessions[0].started_at == -131000 && c.sessions[1].started_at == never);
+        c.receive(R"({"v":1,"type":"focus","length_ms":600000,"remaining_ms":300000,"running":false,"age_ms":9000})", 5000);
+        c.receive(R"({"v":1,"type":"focus","length_ms":600000,"remaining_ms":200000,"running":false,"age_ms":20000})", 5001);
+        CHECK(c.focus.remaining == 300000);  // The older change loses.
+    }
     {   // The Mac slept briefly and the link survived: ask for everything again, once.
         Core c;
         c.receive(snapshot(), 1000);

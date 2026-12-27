@@ -972,7 +972,7 @@ void Ui::session() {
     else if (s.tests == "passed") note = "The last test command succeeded.", color = green;
     else if (s.tests == "failed") note = "The last test command failed.", color = red;
     auto elapsed = [this, start = s.started_at] { return clock_text(os_.now() - start); };
-    if (working && areas.size() == 1 && s.started_at >= 0)
+    if (working && areas.size() == 1 && s.started_at != never)
         if (auto* l = foot(c, "", blue)) live(l, elapsed);
     foot(c, note, color);
     body(c, s.activity);
@@ -980,7 +980,7 @@ void Ui::session() {
         auto t = card(areas[1], p_dark);
         head(t, ICON_SYNC, "This turn", blue);
         if (!s.branch.empty()) foot(t, s.branch, plain);
-        if (s.started_at >= 0) number(t, elapsed, s.started_at + 3600000 < os_.now() ? "0:00:00" : "00:00", 124);
+        if (s.started_at != never) number(t, elapsed, s.started_at + 3600000 < os_.now() ? "0:00:00" : "00:00", 124);
         else body(t, "In progress");
     }
     actions(f.actions, buttons);
