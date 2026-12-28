@@ -34,7 +34,7 @@ Taken from the delivery plan of 26 December 2026. Status as of 27 December 2026.
 | M6 | Brightness schedule, idle dimming, light theme, quiet hours | Built |
 | M6 | Turn to a page for the active app, a call or a coming meeting | Tested. Off until chosen. Never interrupts a request or recent touch |
 | M6 | Provider interface with a sample | Tested. [Guide](providers.md) |
-| M7 | Automated checks on every pull request | Written. Linux jobs run locally in containers, never on GitHub |
+| M7 | Automated checks on every pull request | Tested. All pass on GitHub |
 | M7 | Signed updates, refusal of wrong files, rollback | Tested on the emulator |
 | M7 | 50 reconnects, under 500 ms from event to display | Tested on one Mac, not over Wi-Fi |
 | M7 | 24-hour run, sleep and wake cycles | `tools/soak.py` runs for any length and imitates sleep by pausing the companion. The [test report](test-report.md) gives the longest run. Real sleep not tried |

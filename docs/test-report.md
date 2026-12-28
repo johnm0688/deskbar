@@ -10,6 +10,9 @@ Version 1.0.0 before release, on an iMac (M1, macOS 27.2.1).
 | Home Assistant provider against a stand-in server | Pass |
 | Live weather, and builds from a public GitHub repository | Pass |
 | Two-hour run: 71,948 events, 3,418 answers, 683 reconnects, 136 pauses, 113 locks | Pass. No wrong answers, memory steady |
+| 24-hour runs before the tap fix | **Failed.** One stopped after 2 hours 36 minutes. Of four more, one stopped after nearly 10 hours and 17,123 answers, and the others were then ended early |
+| Tap in the same frame as a redraw | **Known fault.** The tap is lost, so a screen can stay open after pressing Done. A forced repeat gave the same failure as the long run. A fix passes the tests but is not in `main` yet |
+| 24-hour runs with the tap fix | Running |
 | Layout on 14 panel sizes, and firmware boards that differ, within 2 MB of memory | Pass |
 | Pictures of 20 screens on 5 panel shapes | Match on macOS and Ubuntu 24.04 |
 | Firmware on an emulated ESP32-S3: pairing, approval, lost Mac, power loss, updates, rollback | 3 of 3 pass |
@@ -35,6 +38,6 @@ Version 1.0.0 before release, on an iMac (M1, macOS 27.2.1).
 - Real Calendar, Reminders, music and Zoom, speech from a real microphone, a real Home Assistant server, and builds from a private repository
 - Pairing and updating from the Mac app's own window
 - A full 24-hour run, and real sleep, wake and lock. Tests pause the companion to imitate sleep
-- The GitHub workflows on GitHub
+- The GitHub release workflow. The checks workflow passes there
 
 Do these before relying on Deskbar. For the first two, start with a throwaway repository.
